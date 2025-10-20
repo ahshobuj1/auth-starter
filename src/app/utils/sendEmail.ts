@@ -18,7 +18,7 @@ export const sendEmail = async (
   });
 
   await transporter.sendMail({
-    from: `"PH University" ${config.smtp_user}`,
+    from: `"AH Tech" ${config.smtp_user}`,
     to,
     subject,
     html: `

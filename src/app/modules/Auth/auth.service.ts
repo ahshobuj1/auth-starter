@@ -153,66 +153,6 @@ const changePassword = async (
   return changedPassword;
 };
 
-const refreshToken = async (token: string) => {
-  // console.log(token);
-
-  // if (!token) {
-  //   throw new AppError(httpStatus.UNAUTHORIZED, 'You are not authorized!');
-  // }
-
-  // verify token
-  const decoded = jwt.verify(
-    token,
-    config.jwt_refresh_secret as string,
-  ) as JwtPayload;
-
-  // decoded user role and id
-  const { email } = decoded;
-
-  // check is user exists
-  const user = await UserModel.findOne({ email });
-
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND, 'User not found');
-  }
-
-  // check user status
-  if (user?.status === 'blocked') {
-    throw new AppError(httpStatus.FORBIDDEN, 'The user is blocked');
-  }
-
-  // check user isDeleted
-  if (user?.isDeleted) {
-    throw new AppError(httpStatus.FORBIDDEN, 'The user is deleted');
-  }
-
-  // check if password changed after creating jwt token : Token is no longer valid due to password change
-
-  // if (user?.passwordUpdatedAt) {
-  //   const passwordUpdatedAtInSeconds = Math.floor(
-  //     new Date(user?.passwordUpdatedAt).getTime() / 1000,
-  //   );
-
-  //   if (passwordUpdatedAtInSeconds > (iat as number)) {
-  //     throw new AppError(
-  //       httpStatus.UNAUTHORIZED,
-  //       'Token is no longer valid due to password change',
-  //     );
-  //   }
-  // }
-
-  const jwtPayload = {
-    email: user?.email,
-    role: user?.role,
-  };
-
-  const accessToken = jwt.sign(jwtPayload, config.jwt_access_secret as string, {
-    expiresIn: config.jwt_access_expires_in as jwt.SignOptions['expiresIn'],
-  });
-
-  return { accessToken };
-};
-
 const forgotPassword = async (email: string) => {
   // check is user exists
   const user = await UserModel.findOne({ email });
@@ -300,6 +240,51 @@ const resetPassword = async (payload: TResetPassword, token: string) => {
       needsPasswordChange: false,
     },
   );
+};
+
+const refreshToken = async (token: string) => {
+  // console.log(token);
+
+  if (!token) {
+    throw new AppError(httpStatus.UNAUTHORIZED, 'You are not authorized!');
+  }
+
+  // verify token
+  const decoded = jwt.verify(
+    token,
+    config.jwt_refresh_secret as string,
+  ) as JwtPayload;
+
+  // decoded user role and id
+  const { email } = decoded;
+
+  // check is user exists
+  const user = await UserModel.findOne({ email });
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, 'User not found');
+  }
+
+  // check user status
+  if (user?.status === 'blocked') {
+    throw new AppError(httpStatus.FORBIDDEN, 'The user is blocked');
+  }
+
+  // check user isDeleted
+  if (user?.isDeleted) {
+    throw new AppError(httpStatus.FORBIDDEN, 'The user is deleted');
+  }
+
+  const jwtPayload = {
+    email: user?.email,
+    role: user?.role,
+  };
+
+  const accessToken = jwt.sign(jwtPayload, config.jwt_access_secret as string, {
+    expiresIn: config.jwt_access_expires_in as jwt.SignOptions['expiresIn'],
+  });
+
+  return { accessToken };
 };
 
 export const authServices = {
